@@ -1,0 +1,116 @@
+{
+  "schema_version": "1.0.0",
+  "policy_id": "council-central-model-routing",
+  "updated_on": "2026-12-04",
+  "status": "policy_defined_runtime_adapter_not_integrated",
+  "principles": [
+    "Use deterministic tools and local processing before calling any model when they satisfy the task.",
+    "Prefer an eligible free provider when it meets the task quality, privacy, latency, and context requirements.",
+    "Use a paid provider only when no eligible free option meets the declared requirements and explicit paid authorization is present.",
+    "Select models by task capability and risk tier, not by provider brand or a single global default.",
+    "Never infer provider availability, free quota, price, or actual token usage; require live metadata or mark unknown."
+  ],
+  "budget_brl": {
+    "preferred_monthly_target": 15,
+    "hard_monthly_cap": 30,
+    "currency": "BRL",
+    "paid_calls_default": "blocked",
+    "require_explicit_authorization": true,
+    "require_preflight_cost_estimate": true,
+    "require_hard_stop_enforcement": true,
+    "alert_thresholds_percent": [50, 80, 100],
+    "note": "The local router can refuse a call based on supplied accounting data; it does not itself enforce provider-side billing limits or prove that a provider hard stop exists."
+  },
+  "project_budget_brl": {
+    "central-council": 30,
+    "radar-necessidades-locais": 0
+  },
+  "tiers": [
+    {
+      "tier": 0,
+      "name": "deterministic_or_local",
+      "use_for": ["formatting", "simple_extraction", "known transformations", "schema_validation", "file_hashing", "routine_checks"],
+      "paid_allowed": false
+    },
+    {
+      "tier": 1,
+      "name": "free_first",
+      "use_for": ["classification", "summaries", "routine_research", "standard_documentation", "simple_code_assistance"],
+      "paid_allowed": false
+    },
+    {
+      "tier": 2,
+      "name": "specialized_reasoning",
+      "use_for": ["complex_debugging", "multi_step_analysis", "architecture_options", "non_trivial_code_review"],
+      "paid_allowed": true,
+      "paid_requires": ["no_qualified_free_provider", "explicit_authorization", "known_cost_estimate", "budget_within_hard_cap"]
+    },
+    {
+      "tier": 3,
+      "name": "high_assurance",
+      "use_for": ["security_review", "sensitive_data_design", "critical_architecture", "high_impact_decisions"],
+      "paid_allowed": true,
+      "paid_requires": ["no_qualified_free_provider", "explicit_authorization", "known_cost_estimate", "budget_within_hard_cap", "independent_validation"]
+    }
+  ],
+  "candidate_providers": [
+    {
+      "provider_id": "gemini",
+      "cost_class": "free_tier_candidate",
+      "availability_status": "not_live_verified",
+      "quota_status": "unknown",
+      "capability_metadata_required": true
+    },
+    {
+      "provider_id": "groq",
+      "cost_class": "free_tier_candidate",
+      "availability_status": "not_live_verified",
+      "quota_status": "unknown",
+      "capability_metadata_required": true
+    },
+    {
+      "provider_id": "cloudflare_workers_ai",
+      "cost_class": "free_tier_candidate",
+      "availability_status": "not_live_verified",
+      "quota_status": "unknown",
+      "capability_metadata_required": true
+    },
+    {
+      "provider_id": "openai_api",
+      "cost_class": "paid",
+      "availability_status": "not_live_verified",
+      "quota_status": "not_applicable",
+      "capability_metadata_required": true,
+      "paid_authorization_required": true
+    }
+  ],
+  "provider_constraints_verified_on_2026_12_04": [
+    {
+      "provider_id": "gemini",
+      "verified_fact": "Rate limits vary by model and project; the active limits must be checked in AI Studio. Some projects require verification for Free tier access.",
+      "account_status": "not_checked",
+      "source": "https://ai.google.dev/gemini-api/docs/rate-limits"
+    },
+    {
+      "provider_id": "groq",
+      "verified_fact": "Rate limits are model- and organization-specific; the exact current limits are shown in the account Limits page. Free tier and Developer tier have different restrictions.",
+      "account_status": "not_checked",
+      "source": "https://console.groq.com/docs/rate-limits"
+    },
+    {
+      "provider_id": "cloudflare_workers_ai",
+      "verified_fact": "Workers Free includes 10,000 Neurons per day at no charge; exceeding this requires Workers Paid and incurs charges. Some models require a paid plan even when other models remain available on Free.",
+      "account_status": "not_checked",
+      "source": "https://developers.cloudflare.com/workers-ai/platform/pricing/"
+    }
+  ],
+  "routing_requirements": {
+    "task_fields": ["project_id", "tier", "required_capabilities", "minimum_quality", "data_classification"],
+    "provider_fields": ["provider_id", "cost_class", "available", "quota_remaining", "capabilities", "quality_level", "supports_data_classification"],
+    "accounting_fields": ["month_to_date_brl", "project_month_to_date_brl", "estimated_call_cost_brl", "paid_authorized", "paid_authorized_for_project_id", "hard_stop_enforced"],
+    "unknown_metadata_behavior": "fail_closed",
+    "fallback_order": ["qualified_free_provider", "approved_paid_provider", "blocked_with_reason"],
+    "sensitive_data": "Do not send sensitive data to a provider unless its data handling is explicitly approved for that classification.",
+    "usage_telemetry": "Record provider-reported input/output tokens separately from local estimates; never label estimates as actual usage."
+  }
+}
