@@ -12,6 +12,8 @@ on:
       - "scripts/test_capability_engines.mjs"
       - "scripts/test_agent_orchestration.mjs"
       - "scripts/test_agent_role_registry.mjs"
+      - "scripts/model-router.mjs"
+      - "scripts/test_model_router.mjs"
       - "scripts/agent-orchestration-planner.mjs"
       - "scripts/test_project_findings.mjs"
       - "scripts/test_registry_routing.mjs"
@@ -34,6 +36,8 @@ on:
       - "scripts/test_capability_engines.mjs"
       - "scripts/test_agent_orchestration.mjs"
       - "scripts/test_agent_role_registry.mjs"
+      - "scripts/model-router.mjs"
+      - "scripts/test_model_router.mjs"
       - "scripts/test_project_findings.mjs"
       - "scripts/test_registry_routing.mjs"
       - "scripts/adversarial_review_gate.py"
@@ -77,6 +81,10 @@ jobs:
         run: node --check scripts/test_agent_role_registry.mjs
       - name: Run specialist agent role registry regression
         run: node scripts/test_agent_role_registry.mjs
+      - name: Check model routing syntax
+        run: node --check scripts/model-router.mjs && node --check scripts/test_model_router.mjs
+      - name: Run model routing budget regression
+        run: node scripts/test_model_router.mjs
       - name: Check project findings regression syntax
         run: node --check scripts/test_project_findings.mjs
       - name: Run project findings integrity and closure regression

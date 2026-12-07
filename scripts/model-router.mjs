@@ -19,24 +19,27 @@ export function selectModel({ task, providers, accounting, policy = loadPolicy()
   if (!task || !Number.isInteger(task.tier) || task.tier < 0 || task.tier > 3) {
     return { status: 'BLOCKED', reason: 'task_tier_must_be_integer_0_to_3' };
   }
+  if (task.tier === 0 && task.local_sufficient === true) {
+    return { status: 'READY', route: 'local', provider_id: null, reason: 'deterministic_or_local_processing_is_sufficient' };
+  }
   if (!Array.isArray(task.required_capabilities) || !Array.isArray(providers)) {
     return { status: 'BLOCKED', reason: 'task_capabilities_and_provider_inventory_required' };
+  }
+  if (typeof task.data_classification !== 'string' || !task.data_classification || !Number.isFinite(task.minimum_quality) || task.minimum_quality < 0) {
+    return { status: 'BLOCKED', reason: 'task_classification_and_quality_required' };
   }
   if (!accounting || !Number.isFinite(accounting.month_to_date_brl) || accounting.month_to_date_brl < 0) {
     return { status: 'BLOCKED', reason: 'verified_month_to_date_spend_required' };
   }
 
-  const classification = task.data_classification ?? 'public';
-  if (task.tier === 0 && task.local_sufficient === true) {
-    return { status: 'READY', route: 'local', provider_id: null, reason: 'deterministic_or_local_processing_is_sufficient' };
-  }
+  const classification = task.data_classification;
   const eligible = providers.filter((provider) =>
     provider &&
     provider.available === true &&
     typeof provider.provider_id === 'string' &&
     typeof provider.cost_class === 'string' &&
     Number.isFinite(provider.quality_level) &&
-    provider.quality_level >= (task.minimum_quality ?? 0) &&
+    provider.quality_level >= task.minimum_quality &&
     Array.isArray(provider.capabilities) &&
     includesAll(provider.capabilities, task.required_capabilities) &&
     Array.isArray(provider.supports_data_classification) &&
@@ -76,7 +79,7 @@ export function selectModel({ task, providers, accounting, policy = loadPolicy()
   }
   const projectCap = policy.project_budget_brl[task.project_id];
   const projectProjected = accounting.project_month_to_date_brl + accounting.estimated_call_cost_brl;
-  if (!Number.isFinite(projectCap) || projectCap < 0 || projectProjected > projectCap) {
+  if (!Number.isFinite(projectCap) || projectCap <= 0 || projectProjected > projectCap) {
     return { status: 'BLOCKED', reason: 'project_monthly_cap_would_be_exceeded', projected_project_brl: projectProjected, project_cap_brl: projectCap };
   }
   const paid = eligible.filter((p) => p.cost_class === 'paid');
