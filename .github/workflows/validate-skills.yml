@@ -14,6 +14,8 @@ on:
       - "scripts/test_agent_role_registry.mjs"
       - "scripts/model-router.mjs"
       - "scripts/test_model_router.mjs"
+      - "scripts/council-mock-dispatcher.mjs"
+      - "scripts/test_council_mock_dispatcher.mjs"
       - "scripts/agent-orchestration-planner.mjs"
       - "scripts/test_project_findings.mjs"
       - "scripts/test_registry_routing.mjs"
@@ -38,6 +40,8 @@ on:
       - "scripts/test_agent_role_registry.mjs"
       - "scripts/model-router.mjs"
       - "scripts/test_model_router.mjs"
+      - "scripts/council-mock-dispatcher.mjs"
+      - "scripts/test_council_mock_dispatcher.mjs"
       - "scripts/test_project_findings.mjs"
       - "scripts/test_registry_routing.mjs"
       - "scripts/adversarial_review_gate.py"
@@ -85,6 +89,12 @@ jobs:
         run: node --check scripts/model-router.mjs && node --check scripts/test_model_router.mjs
       - name: Run model routing budget regression
         run: node scripts/test_model_router.mjs
+      - name: Set up Node for the SQLite simulation
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24.x"
+      - name: Run mock dispatch and SQLite contention tests
+        run: node --test scripts/test_council_mock_dispatcher.mjs
       - name: Check project findings regression syntax
         run: node --check scripts/test_project_findings.mjs
       - name: Run project findings integrity and closure regression
