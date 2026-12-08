@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { DatabaseSync } from 'node:sqlite';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -31,8 +32,9 @@ const fixture = (t, ids = [], fields = {}) => {
 const noSpend = receipt => assert.equal(receipt.actual_spend_cents, 0);
 
 if (!isMainThread) {
-  const { dbPath, id, gate, amount, sharedTask } = workerData;
-  const db = openMockDispatcher({ dbPath, scope, grants: grantsFor([id]),
+  const { dbPath, id, gate, amount, sharedTask, free } = workerData;
+  const db = openMockDispatcher({ dbPath, scope,
+    grants: free ? [] : grantsFor([id]), simulateFree: free,
     now: () => new Date(initial) });
   parentPort.postMessage('ready');
   if (Atomics.wait(new Int32Array(gate), 0, 0, 5000) === 'timed-out') throw new Error('test barrier timed out');
@@ -121,12 +123,77 @@ if (!isMainThread) {
     assert.equal(db.dispatch(buildTask('next'), { estimate_cents: 1 }).reason,'ledger_cap_or_discrepancy');
   });
 
-  async function race(t, ids, amount, sharedTask) {
+  test('blocks another connection as soon as evidence of excess arrives, before reconciliation', t => {
+    const dbPath = dbFile(t);
+    const receiver = fixture(t, ['late'], { dbPath });
+    const concurrent = fixture(t, ['next'], { dbPath });
+    const task = buildTask('late');
+    const receipt = receiver.dispatch(task, {
+      estimate_cents: 2000, simulated_cost_cents: 2100, scenario: 'lost_reply',
+    });
+    assert.equal(concurrent.dispatch(buildTask('next'), { estimate_cents: 1000 }).reason,
+      'ledger_cap_or_discrepancy');
+    assert.equal(receipt.status, 'overrun');
+    assert.equal(receipt.disputed_simulated_cents, 2100);
+    assert.equal(receiver.totals().project.held, 2000);
+    assert.ok(receiver.reconcile(task).replayed);
+    noSpend(receipt);
+  });
+
+  test('an earlier stored overrun awaiting reconciliation blocks dispatch after opening the database', t => {
+    const dbPath = dbFile(t);
+    const prior = openMockDispatcher({ dbPath, scope, grants: grantsFor(['old']),
+      now: () => new Date(initial) });
+    try {
+      prior.dispatch(buildTask('old'), { estimate_cents: 2000, simulated_cost_cents: 2100 });
+    } finally {
+      prior.close();
+    }
+    // Emulate the previous version's persisted state after a lost reply.
+    const old = new DatabaseSync(dbPath);
+    try {
+      assert.equal(old.prepare("UPDATE council_mock_attempts_v1 SET state='pending' WHERE task='old'").run().changes, 1);
+    } finally {
+      old.close();
+    }
+    const db = fixture(t, ['next'], { dbPath });
+    assert.equal(db.dispatch(buildTask('next'), { estimate_cents: 1000 }).reason,
+      'ledger_cap_or_discrepancy');
+    assert.equal(db.totals().project.disputed, 2100);
+    assert.equal(db.reconcile(buildTask('old')).status, 'overrun');
+  });
+
+  test('free slot remains held on lost reply, is released on rejection and resets next month', t => {
+    let clock = '2027-01-01T02:59:59Z';
+    const db = fixture(t, [], { simulateFree: true, now: () => new Date(clock) });
+    const denied = db.dispatch(buildTask('rejected'), { scenario: 'reject' });
+    assert.equal(denied.route, 'free');
+    assert.equal(denied.status, 'released');
+    const heldTask = buildTask('held');
+    const args = { scenario: 'lost_reply' };
+    assert.equal(db.dispatch(heldTask, args).status, 'pending');
+    assert.equal(db.dispatch(buildTask('waiting')).status, 'blocked');
+    assert.ok(db.dispatch(heldTask, args).replayed);
+    assert.equal(db.reconcile(heldTask).status, 'settled');
+    assert.equal(db.dispatch(buildTask('waiting')).status, 'blocked');
+    clock = '2027-01-01T03:00:00Z';
+    assert.equal(db.dispatch(buildTask('waiting')).route, 'free');
+  });
+
+  test('an exhausted free quota does not authorize a paid fallback', t => {
+    const db = fixture(t, ['authorized'], { simulateFree: true });
+    assert.equal(db.dispatch(buildTask('free')).route, 'free');
+    assert.equal(db.dispatch(buildTask('denied'), { estimate_cents: 1 }).reason,
+      'explicit_paid_authorization_missing');
+    assert.equal(db.dispatch(buildTask('authorized'), { estimate_cents: 1 }).route, 'paid');
+  });
+
+  async function race(t, ids, amount, sharedTask, free = false) {
     const path = dbFile(t);
     const initialDb = fixture(t, [], { dbPath: path });
     const gate = new SharedArrayBuffer(Int32Array.BYTES_PER_ELEMENT);
     const workers = ids.map(id => new Worker(new URL(import.meta.url), {
-      workerData: { dbPath: path, id, gate, amount, sharedTask }
+      workerData: { dbPath: path, id, gate, amount, sharedTask, free }
     }));
     t.after(() => Promise.all(workers.map(w => w.terminate())));
     const exits = workers.map(w => once(w,'exit'));
@@ -150,6 +217,14 @@ if (!isMainThread) {
     const { results, ledger } = await race(t, ['worker1','worker2'], 2000, false);
     assert.deepEqual(results.map(r => r.status).sort(), ['blocked','pending']);
     assert.equal(ledger.held, 2000);
+    results.forEach(noSpend);
+  });
+
+  test('two independent SQLite connections cannot both use the same free slot', { timeout: 12000 }, async t => {
+    const { results, ledger } = await race(t, ['free1','free2'], 0, false, true);
+    assert.deepEqual(results.map(r => r.status).sort(), ['blocked','pending']);
+    assert.equal(results.find(r => r.status === 'pending').route, 'free');
+    assert.equal(ledger.settled, 0);
     results.forEach(noSpend);
   });
 

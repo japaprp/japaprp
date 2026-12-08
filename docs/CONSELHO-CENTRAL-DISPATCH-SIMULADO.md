@@ -33,7 +33,12 @@ remoto foi disparado para validar este patch.
   (identidade da tarefa, da tarefa-pai e do papel, escopo e dados de roteamento);
   o adaptador operacional e a verificação dos recursos, papéis e dependências
   do plano completo continuam fora deste módulo.
-- O roteador prioriza execução local e a opção gratuita fictícia. Para simular
+- O roteador prioriza execução local e a opção gratuita fictícia. Com a opção
+  gratuita habilitada, existe uma vaga fictícia por mês de Brasília, compartilhada
+  por todos os projetos no mesmo banco. A vaga é reservada na mesma transação
+  que registra a tarefa: rejeição conhecida libera, resposta desconhecida segura
+  e execução concluída consome a vaga até a virada do mês. A falta de vaga não
+  autoriza uma rota paga. Para simular
   uma rota paga, é necessária uma autorização local daquele projeto e tarefa.
   Uma alegação de aprovação no próprio envelope não tem efeito. O Radar é
   excluído da rota paga mesmo com uma autorização fictícia.
@@ -42,8 +47,10 @@ remoto foi disparado para validar este patch.
   executa de novo. O mês da reserva segue o horário de Brasília.
 - A rejeição conhecida libera a reserva. Uma resposta perdida mantém a reserva
   até a conciliação com a evidência interna do simulador. Se não há evidência,
-  a reserva permanece. Uma divergência acima do reservado fica registrada e
-  bloqueia novas rotas pagas simuladas nesse banco.
+  a reserva permanece. Uma divergência acima do reservado bloqueia novas rotas
+  pagas simuladas no mesmo instante em que a evidência é gravada, mesmo se a
+  resposta se perder. Ao abrir um banco da versão anterior, o simulador também
+  reconhece divergências registradas que ainda aguardavam conciliação.
 - Não há opção, transporte ou ponto de configuração para ativar um provedor real.
   `actual_spend_cents` é sempre zero.
 

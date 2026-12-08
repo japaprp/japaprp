@@ -2,8 +2,9 @@ import { DatabaseSync } from 'node:sqlite';
 import { loadPolicy, selectModel } from './model-router.mjs';
 
 // No real adapter, network transport, credentials, or caller-selected provider.
-const provider = (id, cost, available) => ({
-  provider_id: id, cost_class: cost, available, quota_remaining: 1,
+const MOCK_FREE_SLOTS_PER_MONTH = 1;
+const provider = (id, cost, available, quota = 0) => ({
+  provider_id: id, cost_class: cost, available, quota_remaining: quota,
   quality_level: 9, capabilities: ['reasoning'], supports_data_classification: ['synthetic'],
 });
 const cents = n => Number.isSafeInteger(n) && n >= 0;
@@ -75,6 +76,9 @@ export function openMockDispatcher({ dbPath, scope, grants = [], simulateFree = 
         PRIMARY KEY (project, task)
       ) STRICT;
       CREATE INDEX IF NOT EXISTS council_mock_period_v1 ON council_mock_attempts_v1(period, project);
+      -- Older simulations recorded known excess as pending until reconciliation.
+      UPDATE council_mock_attempts_v1 SET state='overrun'
+        WHERE state='pending' AND evidence='accepted' AND evidence_cost > reserved;
     `));
   } catch (err) {
     db.close();
@@ -89,12 +93,19 @@ export function openMockDispatcher({ dbPath, scope, grants = [], simulateFree = 
     FROM council_mock_attempts_v1
     WHERE period=? AND (? IS NULL OR project=?)
   `);
+  const freeUsed = db.prepare(`
+    SELECT count(*) AS used FROM council_mock_attempts_v1
+    WHERE period=? AND route='free' AND state IN ('reserved','pending','settled')
+  `);
   const freeze = db.prepare("SELECT 1 FROM council_mock_attempts_v1 WHERE state='overrun' LIMIT 1");
   const add = db.prepare(`INSERT INTO council_mock_attempts_v1
     (project,task,identity,period,route,provider,reserved,state)
     VALUES (?,?,?,?,?,?,?,'reserved')`);
-  const saveEvidence = db.prepare(`UPDATE council_mock_attempts_v1 SET evidence=?,evidence_cost=?,state='pending'
-    WHERE project=? AND task=? AND state='reserved'`);
+  // Persist the receipt and freeze marker together so no subsequent claim can see just the receipt.
+  const saveEvidence = db.prepare(`UPDATE council_mock_attempts_v1
+    SET evidence=$evidence, evidence_cost=$cost,
+        state=CASE WHEN $evidence='accepted' AND $cost > reserved THEN 'overrun' ELSE 'pending' END
+    WHERE project=$project AND task=$task AND state='reserved'`);
   const finish = db.prepare(`UPDATE council_mock_attempts_v1 SET state=?,actual=?
     WHERE project=? AND task=? AND state='pending'`);
   const receipt = (row, replayed = false) => ({
@@ -120,7 +131,7 @@ export function openMockDispatcher({ dbPath, scope, grants = [], simulateFree = 
       return receipt(find.get(project, taskId));
     });
   }
-  const providers = [provider('mock-free', 'free', simulateFree === true), provider('mock-metered', 'paid', true)];
+  const mockMetered = provider('mock-metered', 'paid', true);
   return {
     dispatch(task, simulation = {}) {
       if (!scoped(task)) return block('task_outside_verified_scope');
@@ -146,6 +157,10 @@ export function openMockDispatcher({ dbPath, scope, grants = [], simulateFree = 
         const period = monthOf(instant);
         const global = tally.get(period, null, null);
         const own = tally.get(period, project, project);
+        // The free-provider quota is shared across this database, not reset per project.
+        const freeRemaining = simulateFree === true
+          ? Math.max(0, MOCK_FREE_SLOTS_PER_MONTH - freeUsed.get(period).used) : 0;
+        const providers = [provider('mock-free', 'free', simulateFree === true, freeRemaining), mockMetered];
         const grant = authorization.get(id);
         const authorized = !!grant && grant.expires > instant.getTime() &&
           estimate_cents <= grant.cap && estimate_cents <= task.budget_ceiling_cents;
@@ -170,9 +185,16 @@ export function openMockDispatcher({ dbPath, scope, grants = [], simulateFree = 
       if (scenario === 'crash_before_receipt') return receipt(find.get(project, id));
       tx(() => {
         const accepted = scenario !== 'reject';
-        saveEvidence.run(accepted ? 'accepted' : 'rejected', accepted && claim.paid ? simulated_cost_cents : 0, project, id);
+        saveEvidence.run({
+          $evidence: accepted ? 'accepted' : 'rejected',
+          $cost: accepted && claim.paid ? simulated_cost_cents : 0,
+          $project: project,
+          $task: id,
+        });
       });
-      return scenario === 'lost_reply' ? receipt(find.get(project, id)) : settle(task);
+      // A normally delivered overrun is a first result, not an idempotent replay.
+      const row = find.get(project, id);
+      return scenario === 'lost_reply' || row.state === 'overrun' ? receipt(row) : settle(task);
     },
     reconcile(task) {
       return scoped(task) ? settle(task) : block('task_outside_verified_scope');
