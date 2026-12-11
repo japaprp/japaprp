@@ -405,7 +405,7 @@
       "project_id": "central-bridge",
       "display_name": "Central Bridge",
       "portfolio_status": "active",
-      "purpose": "Read-only bridge between Windows and Android. Windows worker/device_info previously PASS; Android registration and cross-device integration remain NOT RUN.",
+      "purpose": "Authenticates devices and mediates project-scoped read-only operations. Android registration and device diagnostics were observed; this does not establish dispatch originating from the Conselho Central.",
       "repository": null,
       "primary_capabilities": [
         "mcp-tooling-engineering",
@@ -413,7 +413,7 @@
         "application-security-auth",
         "testing-regression-quality"
       ],
-      "evidence_status": "conversation_context_last_verified_2026-11-10; windows_pass_android_not_run; no_GitHub_repository_confirmed"
+      "evidence_status": "bridge_authenticated_status_2026-12-11; runtime_0.4.1_read_only; android_online_windows_stale; historical_owner_device_info_pass; conselho-originated_dispatch_not_run; canonical_server_repository_unconfirmed"
     }
   ]
 }
