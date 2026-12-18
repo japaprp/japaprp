@@ -2,6 +2,10 @@
 
 Catálogo enxuto de skills autorais para Codex, VS Code e agentes compatíveis com `SKILL.md`. O objetivo é qualidade de engenharia com pouco contexto, ferramentas bem escolhidas e mudanças seguras — não acumular skills.
 
+## Catálogo canônico e descoberta no Codex
+
+`skills/` é a fonte canônica. O espelho gerado em `.agents/skills/` permite descoberta automática no Codex. Após editar skills, execute `python scripts/sync_codex_skills.py --sync`; CI verifica a consistência com `--check`.
+
 ## Comece pelo cérebro
 
 - [ENGINE_STATUS](./ENGINE_STATUS.md) — inventário dos motores, nível de validação e lacunas conhecidas.
@@ -33,6 +37,7 @@ Catálogo enxuto de skills autorais para Codex, VS Code e agentes compatíveis c
 | Descoberta de produto, MVP, critérios de aceitação e lançamento | [product-discovery-delivery](./product-discovery-delivery/SKILL.md) | design, API, testes ou infraestrutura conforme o risco |
 | Pagamentos, reembolsos, cashback e webhooks financeiros | [payments-billing-integrations](./payments-billing-integrations/SKILL.md) | API, segurança e testes conforme o fluxo |
 | Ferramentas MCP e integrações para agentes | [mcp-tooling-engineering](./mcp-tooling-engineering/SKILL.md) | API, segurança e testes conforme o fluxo |
+| Estratégia comercial, ICP, posicionamento e prospecção para um projeto | [muse](./muse/SKILL.md) | business-data-intelligence para métricas; content-commerce-distribution para conteúdo/afiliados |
 | Conteúdo curto, afiliados e distribuição entre plataformas | [content-commerce-distribution](./content-commerce-distribution/SKILL.md) | vídeo/pipeline ou produto conforme o objetivo |
 | Login, autorização, sessão, isolamento de dados | [application-security-auth](./application-security-auth/SKILL.md) | CRUD/testes quando necessário |
 | Infra, banco, migração, SSH e operações de infraestrutura | [infrastructure-database-engineering](./infrastructure-database-engineering/SKILL.md) | segurança ou testes conforme o risco |

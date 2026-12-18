@@ -51,6 +51,14 @@ assert.ok(council.primary_capabilities.includes('ponytail-engineering'));
 assert.ok(familyById.get('portfolio-orchestration').skills.includes('capability-gap-closure'));
 assert.ok(familyById.get('source-repository-engineering').skills.includes('ponytail-engineering'));
 assert.ok(council.primary_capabilities.includes('agent-orchestration'));
+assert.ok(council.primary_capabilities.includes('muse'));
+const museFamily = familyById.get('commercial-strategy-and-prospecting');
+assert.ok(museFamily, 'Muse capability family must exist');
+assert.ok(museFamily.skills.includes('muse'));
+assert.ok(museFamily.applies_to.includes('all_projects_when_needed'));
+for (const constraint of ['resolve_project_identity_before_project_specific_claims','keep_project_evidence_and_prospects_isolated','zero_paid_services_or_enrichment','human_approval_before_external_contact','no_external_sends_or_live_campaigns_without_specific_approval']) {
+  assert.ok(museFamily.mandatory_constraints.includes(constraint), `missing Muse constraint: ${constraint}`);
+}
 assert.ok(familyById.get('multi-agent-orchestration').skills.includes('agent-orchestration'));
 assert.ok(familyById.get('multi-agent-orchestration').applies_to.includes('central-council'));
 
@@ -84,7 +92,13 @@ const expectedRoutes = [
   ['route-guerra-infinita-rea-phase', 'rea-assisted-analysis'],
   ['route-guerra-infinita-successor-development', 'game-development-engineering'],
   ['route-rh-sensitive-data-boundary', 'application-security-auth'],
+  ['route-muse-commercial-strategy', 'muse'],
 ];
+const radarBoundary = caseById.get('route-muse-vs-opportunity-radar');
+assert.ok(radarBoundary, 'Muse must remain distinct from portfolio-wide opportunity discovery');
+assert.equal(radarBoundary.expected_primary_skill, null);
+assert.ok(radarBoundary.must_avoid.some((item) => /Muse/i.test(item)));
+
 for (const [caseId, expectedSkill] of expectedRoutes) {
   const testCase = caseById.get(caseId);
   assert.ok(testCase, `missing routing regression case: ${caseId}`);
@@ -97,5 +111,5 @@ console.log('PASS: router explicitly consults both project and capability regist
 console.log('PASS: project/family IDs are unique and external candidates remain non-integrated.');
 console.log('PASS: Guerra Infinita REA/development phases share one strategic line and retain technical isolation.');
 console.log('PASS: RH sensitive-data constraints are present and scoped to RH.');
-console.log('PASS: three new routing regressions cover REA, successor development, and HR privacy.');
+console.log('PASS: routing regressions cover REA, successor development, HR privacy, and Muse.');
 console.log('LIMIT: structural routing contracts only; runtime agent selection still requires behavioral evaluation.');

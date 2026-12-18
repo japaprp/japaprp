@@ -80,7 +80,9 @@ Use **uma skill principal e, normalmente, zero ou uma complementar**. Use uma se
 - Ideia ampla, definição de MVP, priorização ou plano de lançamento → product-discovery-delivery; não carregue para bug técnico claramente definido.
 - Pagamento, checkout, reembolso, cashback, split ou webhook financeiro → payments-billing-integrations; acrescente API/segurança/testes conforme o fluxo.
 - Construir/alterar servidor ou ferramenta MCP para agentes → mcp-tooling-engineering; use API/segurança conforme as integrações expostas.
+- Estratégia comercial, posicionamento, ICP, pesquisa de contas e plano de prospecção para um projeto resolvido → muse. Muse transforma uma oportunidade já indicada/validada em plano e rascunhos; descoberta de oportunidades para o portfólio pertence ao Radar. Muse não envia contatos.
 - Roteiro, descrição, CTA, publicação ou distribuição de conteúdo curto/afiliado → content-commerce-distribution; use skill de vídeo apenas quando a edição/render for parte da tarefa.
+- Métricas de vendas observadas, KPIs, previsão ou análise de desempenho → business-data-intelligence.
 - UI, redesign, UX ou acessibilidade → premium-distinctive-web-design; não carregar outra skill geral de design.
 - Motion na interface web (hero, scroll, microinterações, transições, SVG/Lottie, performance de animação) → web-motion-design; combine com premium-distinctive-web-design apenas se a tarefa também exigir mudança de direção de arte/estrutura da UI.
 - Showreel de app, filme de lançamento, demo de produto ou motion highlight → app-showreel-launch-film; acrescente remotion-video-engineering se o vídeo for implementado/renderizado em Remotion.

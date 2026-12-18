@@ -6,7 +6,9 @@ on:
       - "AGENTS.md"
       - ".github/copilot-instructions.md"
       - "skills/**"
+      - ".agents/skills/**"
       - "scripts/validate_skills.py"
+      - "scripts/sync_codex_skills.py"
       - "scripts/validate_registries.py"
       - "scripts/audit_capability_coverage.py"
       - "scripts/test_capability_engines.mjs"
@@ -22,7 +24,9 @@ on:
       - "AGENTS.md"
       - ".github/copilot-instructions.md"
       - "skills/**"
+      - ".agents/skills/**"
       - "scripts/validate_skills.py"
+      - "scripts/sync_codex_skills.py"
       - "scripts/validate_registries.py"
       - "scripts/audit_capability_coverage.py"
       - "scripts/test_capability_engines.mjs"
@@ -47,6 +51,8 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Check Codex skill discovery mirror
+        run: python scripts/sync_codex_skills.py --check
       - name: Validate skill structure and eval cases
         run: python scripts/validate_skills.py
       - name: Validate project and capability registries
