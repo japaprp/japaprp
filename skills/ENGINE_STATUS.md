@@ -1,6 +1,6 @@
 # Conselho Central — engine and subsystem status
 
-Audit snapshot: 2026-11-14, after PR #6 run #108. Scope: the Council Central repository `japaprp/japaprp` and its agent-routing/governance machinery. This is not a health check of the separate Dark War REA, Guerra Infinita, Casa Prática, or other application runtimes.
+Historical audit baseline: 2026-11-14, after PR #6 run #108. Local Muse integration checks were added on 2026-12-17. Scope: the Council Central repository `japaprp/japaprp` and its agent-routing/governance machinery. This is not a health check of the separate Dark War REA, Guerra Infinita, Casa Prática, or other application runtimes.
 
 ## Executive result
 
@@ -8,15 +8,16 @@ The repository has a working structural catalog and CI validation, but it does n
 
 | Engine / subsystem | Verified state | Status | Remaining work |
 |---|---|---|---|
-| Skill catalog and metadata validator | 37 unique skill names and 50 routing cases validated by PR #6 CI run #108 | PASS — structural | Re-run after subsequent code/dataset changes |
+| Skill catalog and metadata validator | 38 unique skill names and 55 routing cases pass local structural checks on 2026-12-17; PR #6 CI run #108 is historical | PASS — local structural | Fresh-session behavior remains NOT RUN |
 | Project registry | 19 projects validated with cross-references against 17 repository records by PR #6 CI run #108 | PASS — structural | Re-verify each project's live repository before project-specific operations |
-| Capability registry | 13 capability families; all 37 skills referenced and directly evaluated, with zero missing or unreferenced skills in PR #6 CI run #108 | PASS — structural | Re-run after registry/catalog changes |
+| Capability registry | 14 capability families; all 38 skills mapped and directly evaluated; local structure checks pass 2026-12-17 | PASS — local structural | CI for the new revision remains NOT RUN |
 | Engineering Brain router | Routing, project isolation, skill budget, autonomy and approval boundaries documented | PARTIAL | Runtime depends on the host loading repository instructions and selected skills |
 | Activation bootstrap | AGENTS.md and Copilot repository instructions contain the trigger procedure; deterministic structural test exists | PARTIAL | Fresh-session activation in each target client has not been behaviorally proven |
 | Capability gap closure | Dedicated skill, router dispatch, internal-first/external GitHub discovery contract, isolated closure procedure and regression coverage exist | PASS — structural; PARTIAL — behavior | Prove the target agent actually discovers, compares and closes a gap in a fresh session |
+| Muse commercial strategy and prospecting | Project-scoped skill, router rule, Codex discovery mirror, capability mapping, zero-cost/no-send constraints, and routing regressions added 2026-12-17 | PASS — structural; NOT RUN — fresh-session behavior | Run Muse routing in the target agent; live research and outreach are not enabled by this integration |
 | Ponytail engineering principles | Selective local minimal-change skill integrated; upstream review/audit/debt/gain functions intentionally not duplicated | PASS — local skill | Plugin/hooks remain uninstalled; review separately only if explicitly needed |
 | Multi-agent orchestration | Hierarchy, DAG planner, task validation, project isolation, exclusive resource locks and hard concurrency ceiling (10; default 5) pass deterministic tests in PR #6 CI run #108 | PASS — planner/contract structural; PARTIAL — operational | Live child-agent dispatch, real isolation, conflict handling, cancellation and recovery remain NOT RUN until a runtime adapter is verified |
-| Behavioral evaluation harness | 50 routing cases cover all 37 primary skills; manual no-API runner exists | PARTIAL | Run the target agent in a fresh session and record actual responses/traces; runner itself does not call a model |
+| Behavioral evaluation harness | 55 routing cases cover all 38 primary skills; manual no-API runner exists | PARTIAL | Run the target agent in a fresh session and record actual responses/traces; runner itself does not call a model |
 | GitHub Actions validation | PR #5 run #79 passed; PR #6 run #108 completed successfully with all 16 named job steps passing, including registry validation, coverage audit, capability tests, orchestration planner tests, activation and routing regressions | PASS — latest full validation of the current implementation | Re-run after subsequent code/test changes |
 | Open-source readiness | Research and gap matrix added at `skills/tests/OPEN_SOURCE_READINESS_AND_GAP_MATRIX.md` | PASS — planning artifact | Product repository strategy, license, distribution, public quickstart and community policies remain decisions/work items |
 | Agent/client adapters | AGENTS.md and Copilot repository instructions exist | PARTIAL | Verify Codex/VS Code and other target clients separately; repository files do not globally configure every client |

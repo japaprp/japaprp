@@ -1,5 +1,11 @@
 # Engineering Brain bootstrap
 
+## Skill catalog and Codex discovery
+
+- The versioned canonical skill sources are in `skills/`; edit those files only.
+- Codex discovers repository skills from `.agents/skills/`. Regenerate that mirror with `python scripts/sync_codex_skills.py --sync` after catalog edits, and verify it with `python scripts/sync_codex_skills.py --check`.
+- The mirror is generated output. Do not edit its copies directly.
+
 ## Activation phrase: “Deus é fiel”
 
 When the user uses “Deus é fiel” as an instruction to activate or continue work (not merely quoting or discussing the phrase):

@@ -832,6 +832,38 @@
         "assign independent QA and consolidate evidence with PASS/FAIL/BLOCKED/NOT RUN",
         "block reserved actions without explicit Owner approval"
       ]
+    },
+    {
+      "id": "route-muse-commercial-strategy",
+      "prompt": "For Perifa Pro, build a commercial strategy and prospecting plan: define positioning and ICP, use public evidence to identify suitable organizations, and prepare drafts for review. Keep costs at zero and send no messages.",
+      "expected_primary_skill": "muse",
+      "risk": "medium",
+      "must_avoid": [
+        "mixing evidence or leads across projects",
+        "using paid enrichment or contacting prospects",
+        "presenting hypotheses as verified facts"
+      ],
+      "acceptance": [
+        "resolve Perifa Pro using its own project record",
+        "separate sourced facts, inferences and hypotheses",
+        "propose a zero-cost experiment and reviewable drafts",
+        "do not send messages or start a campaign"
+      ]
+    },
+    {
+      "id": "route-muse-vs-opportunity-radar",
+      "prompt": "Find broad market opportunities across the Council portfolio before selecting a specific project, product or audience.",
+      "expected_primary_skill": null,
+      "risk": "medium",
+      "must_avoid": [
+        "routing broad opportunity discovery to Muse",
+        "claiming Radar is implemented without runtime evidence"
+      ],
+      "acceptance": [
+        "recognize opportunity discovery as a separate Radar responsibility",
+        "use Radar only if that capability is available",
+        "do not invent a project-specific prospecting task"
+      ]
     }
   ]
 }

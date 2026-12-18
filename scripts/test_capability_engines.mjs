@@ -38,13 +38,13 @@ assert.match(catalog, /capability-gap-closure/i);
 
 const familySkills = new Set(registry.capability_families.flatMap((family) => family.skills));
 const evaluatedSkills = new Set(dataset.cases.map((item) => item.expected_primary_skill).filter(Boolean));
-assert.equal(skillIds.length, 37, 'catalog skill count must match the audited 37-skill inventory');
+assert.equal(skillIds.length, 38, 'catalog skill count must include the Muse capability');
 for (const skillId of skillIds) {
   assert.ok(familySkills.has(skillId), `skill is not mapped to a capability family: ${skillId}`);
   assert.ok(evaluatedSkills.has(skillId), `skill has no direct primary-route eval case: ${skillId}`);
 }
-assert.equal(familySkills.size, 37, 'all catalog skills must be represented by capability families');
-assert.equal(evaluatedSkills.size, 37, 'all catalog skills must have direct route evaluation');
+assert.equal(familySkills.size, 38, 'all catalog skills must be represented by capability families');
+assert.equal(evaluatedSkills.size, 38, 'all catalog skills must have direct route evaluation');
 
 const ids = new Set(dataset.cases.map((item) => item.id));
 for (const id of [
@@ -53,6 +53,7 @@ for (const id of [
   'autonomy-discover-and-close-skill-gap',
   'autonomy-stop-before-paid-or-global-install',
   'route-multi-agent-orchestration',
+  'route-muse-commercial-strategy',
 ]) {
   assert.ok(ids.has(id), `missing capability-engine regression case: ${id}`);
 }
@@ -60,5 +61,5 @@ for (const id of [
 console.log('PASS: router exposes the gap-closure and minimal-change capabilities.');
 console.log('PASS: discovery workflow requires internal-first research, external comparison, and evidence.');
 console.log('PASS: Ponytail adaptation preserves security, tests, and installation boundaries.');
-console.log('PASS: every catalog skill is mapped to a capability family and has a direct route-evaluation case.');
+console.log('PASS: every catalog skill, including Muse, is mapped and directly evaluated.');
 console.log('PASS: engine inventory and new routing/autonomy regression cases are present.');
